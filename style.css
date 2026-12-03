@@ -36,8 +36,9 @@ body {
 	margin: 0;
 	background: var(--bg);
 	color: var(--ink);
-	font:
+		font:
 		500 16px/1.45 "Bricolage Grotesque",
+		"Noto Sans Armenian",
 		system-ui,
 		sans-serif;
 }

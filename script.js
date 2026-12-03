@@ -1,3 +1,57 @@
+// ---------- Text (Armenian) ----------
+// All words shown on screen live here, so they are easy to edit.
+const TEXT = {
+	badge: "Առցանց · 2 կամ ավելի խաղացող",
+	title: "Ո՞վ է իմ մտքում",
+	intro:
+		"Խաղացողներից մեկը գաղտնի ընտրում է մի մարդու։ Մյուսները չաթում հարցեր են տալիս և փորձում գուշակել, թե ով է նա։",
+	nickname: "Մականուն",
+	nicknamePlaceholder: "Քո մականունը",
+	roomCode: "Սենյակի կոդ",
+	roomCodePlaceholder: "Սենյակի կոդ (օրինակ՝ blue-fox)",
+	join: "Մտնել սենյակ",
+	newCode: "Ստեղծել նոր կոդ",
+	shareNote: "Ուղարկիր ընկերոջդ սենյակի կոդը և կայքի հղումը։",
+	notConfiguredNote:
+		"Առցանց խաղալու համար ավելացրու Supabase-ի հասցեն և բանալին config.js-ում։",
+	needNameAndCode: "Մուտքագրիր մականունը և սենյակի կոդը։",
+	notSetUp: "Առցանց խաղը դեռ կարգավորված չէ։ Տես README.md-ը։",
+	couldNotJoin: "Չհաջողվեց մտնել սենյակ։ Ստուգիր կապը և նորից փորձիր։",
+	youJoined: (code) => "Դու մտար «" + code + "» սենյակ։",
+	notSent: "Հաղորդագրությունը չուղարկվեց։ Ստուգիր կապը։",
+	you: "Դու",
+	room: "Սենյակ ",
+	playersHere: (n) => n + " խաղացող",
+	leave: "Դուրս գալ",
+	messagePlaceholder: "Գրիր հարց կամ գուշակություն",
+	send: "Ուղարկել",
+	guess: "Գուշակել",
+	thinkTitle: "Մտածիր մեկի մասին",
+	thinkHelp:
+		"Գրիր մարդու, որին միայն դու գիտես։ Այլ ընդունելի գրելաձևերի համար օգտագործիր «/», օրինակ՝ Մեսսի / Լիոնել Մեսսի։ Փուլի ավարտից առաջ ոչ ոք չի տեսնի այն։",
+	secretPlaceholder: "Քո գաղտնի մարդը",
+	secretLabel: "Գաղտնի մարդ",
+	hintPlaceholder: "Հուշում մյուսների համար, օրինակ՝ ֆուտբոլիստ",
+	hintLabel: "Հուշում",
+	startRound: "Սկսել փուլը",
+	youThinkOf: (secret) => "Դու մտածել ես՝ " + secret,
+	answerHelp: (wrong) => "Պատասխանիր չաթի հարցերին։ Սխալ գուշակումներ առայժմ՝ " + wrong,
+	answers: ["Այո", "Ոչ", "Մասամբ", "Վստահ չեմ", "Չգիտեմ"],
+	giveUp: "Հանձնվել և բացահայտել",
+	isThinking: (nick) => nick + " մտածել է մեկի մասին",
+	guesserHelp: (hint, wrong) =>
+		(hint ? "Հուշում՝ " + hint + "։ " : "") +
+		"Հարցրու «Ուղարկել» կոճակով, իսկ երբ իմանաս՝ սեղմիր «Գուշակել»։ Սխալ գուշակումներ առայժմ՝ " +
+		wrong,
+	youThink: "Դու մտածել ես մեկի մասին։",
+	otherThinks: (nick) => nick + " մտածել է մեկի մասին։",
+	hint: " Հուշում՝ ",
+	guessed: (who, guess) => who + " գուշակեց՝ " + guess,
+	gotIt: (who, secret) => "🎉 " + who + " գուշակեց։ Պատասխանը՝ " + secret + "։",
+	wrongGuess: (guess, count) => "Սա «" + guess + "» չէ։ Սխալ գուշակումներ՝ " + count,
+	roundOver: (secret) => "Փուլն ավարտվեց։ Պատասխանը՝ " + secret + "։",
+};
+
 // ---------- Setup ----------
 const MY_ID = Math.random().toString(36).slice(2, 10);
 const app = document.getElementById("app");
@@ -53,7 +107,7 @@ function clip(text, max) {
 function emit(event, data) {
 	return channel
 		.send({ type: "broadcast", event, payload: { id: MY_ID, data } })
-		.catch(() => addSystemLine("Message not sent. Check your connection."));
+		.catch(() => addSystemLine(TEXT.notSent));
 }
 
 function playerCount() {
@@ -62,7 +116,7 @@ function playerCount() {
 
 function updatePlayerCount() {
 	const label = document.getElementById("cnt");
-	if (label && channel) label.textContent = playerCount() + " here";
+	if (label && channel) label.textContent = TEXT.playersHere(playerCount());
 }
 
 async function joinRoom(code) {
@@ -100,27 +154,21 @@ function leaveRoom() {
 // ---------- Lobby ----------
 function showLobby(message) {
 	app.innerHTML = "";
-	app.appendChild(el("span", "tag", "Online · 2 or more players"));
-	app.appendChild(el("h1", 0, "Who’s on your mind?"));
-	app.appendChild(
-		el(
-			"p",
-			0,
-			"One player secretly writes down a person. Everyone else asks questions in the chat and tries to guess who it is.",
-		),
-	);
+	app.appendChild(el("span", "tag", TEXT.badge));
+	app.appendChild(el("h1", 0, TEXT.title));
+	app.appendChild(el("p", 0, TEXT.intro));
 
-	const nickLabel = el("label", 0, "Nickname");
+	const nickLabel = el("label", 0, TEXT.nickname);
 	const nickInput = el("input");
 	nickInput.id = nickLabel.htmlFor = "nick";
-	nickInput.placeholder = "Your nickname";
+	nickInput.placeholder = TEXT.nicknamePlaceholder;
 	nickInput.maxLength = 20;
 	nickInput.value = me.nick;
 
-	const codeLabel = el("label", 0, "Room code");
+	const codeLabel = el("label", 0, TEXT.roomCode);
 	const codeInput = el("input");
 	codeInput.id = codeLabel.htmlFor = "code";
-	codeInput.placeholder = "Room code (e.g. blue-fox)";
+	codeInput.placeholder = TEXT.roomCodePlaceholder;
 	codeInput.maxLength = 24;
 	codeInput.value = me.code;
 
@@ -128,18 +176,15 @@ function showLobby(message) {
 
 	const buttons = el("div", "row");
 	buttons.style.marginTop = "14px";
-	const joinButton = el("button", "btn", "Join room");
-	const newCodeButton = el("button", "btn alt", "Make a new code");
+	const joinButton = el("button", "btn", TEXT.join);
+	const newCodeButton = el("button", "btn alt", TEXT.newCode);
 	buttons.append(joinButton, newCodeButton);
 	app.appendChild(buttons);
 
 	const note = el(
 		"p",
 		message || !configured ? "err" : "",
-		message ||
-			(configured
-				? "Send your friend the room code and the page link."
-				: "Add your Supabase URL and key to config.js to play online."),
+		message || (configured ? TEXT.shareNote : TEXT.notConfiguredNote),
 	);
 	note.style.marginTop = "14px";
 	app.appendChild(note);
@@ -158,19 +203,19 @@ function showLobby(message) {
 			.trim()
 			.toLowerCase()
 			.replace(/[^a-z0-9-]/g, "-");
-		if (!me.nick || !me.code) return showLobby("Enter a nickname and a room code.");
-		if (!configured) return showLobby("Online play is not set up yet. See README.md.");
+		if (!me.nick || !me.code) return showLobby(TEXT.needNameAndCode);
+		if (!configured) return showLobby(TEXT.notSetUp);
 		joinButton.disabled = true;
 		try {
 			await joinRoom(me.code);
 		} catch (error) {
 			leaveRoom();
-			return showLobby("Could not open the room. Check your connection and try again.");
+			return showLobby(TEXT.couldNotJoin);
 		}
 		chatLog = [];
 		resetRound();
 		showRoom();
-		addSystemLine("You joined room “" + me.code + "”.");
+		addSystemLine(TEXT.youJoined(me.code));
 	};
 }
 
@@ -193,7 +238,7 @@ function drawLine(line) {
 	}
 	const bubble = el("div", className);
 	if (line.nick && line.kind !== "sys" && line.kind !== "ok") {
-		bubble.appendChild(el("small", 0, line.mine ? "You" : line.nick));
+		bubble.appendChild(el("small", 0, line.mine ? TEXT.you : line.nick));
 	}
 	bubble.appendChild(document.createTextNode(line.text));
 	box.appendChild(bubble);
@@ -234,15 +279,14 @@ function onControl(payload) {
 		round.wrongGuesses = 0;
 		if (isNewRound) {
 			addSystemLine(
-				(fromMe ? "You are" : round.thinkerNick + " is") +
-					" thinking of someone." +
-					(round.hint ? " Hint: " + round.hint : ""),
+				(fromMe ? TEXT.youThink : TEXT.otherThinks(round.thinkerNick)) +
+					(round.hint ? TEXT.hint + round.hint : ""),
 			);
 		}
 		renderStatus();
 	} else if (data.t === "guess") {
 		addSystemLine(
-			(fromMe ? "You" : clip(data.nick, 20)) + " guessed: " + clip(data.guess, 60),
+			TEXT.guessed(fromMe ? TEXT.you : clip(data.nick, 20), clip(data.guess, 60)),
 		);
 		if (round.mine && !round.over) {
 			const correct = round.secret
@@ -259,20 +303,15 @@ function onControl(payload) {
 	} else if (data.t === "result" && fromId === round.thinkerId && !round.over) {
 		if (data.ok) {
 			round.over = true;
-			addSystemLine(
-				"🎉 " + clip(data.guesser, 20) + " got it! It was " + clip(data.secret, 80) + ".",
-				"ok",
-			);
+			addSystemLine(TEXT.gotIt(clip(data.guesser, 20), clip(data.secret, 80)), "ok");
 		} else {
 			round.wrongGuesses++;
-			addSystemLine(
-				"Not " + clip(data.guess, 60) + ". Wrong guesses: " + round.wrongGuesses,
-			);
+			addSystemLine(TEXT.wrongGuess(clip(data.guess, 60), round.wrongGuesses));
 		}
 		renderStatus();
 	} else if (data.t === "reveal" && fromId === round.thinkerId && !round.over) {
 		round.over = true;
-		addSystemLine("Round over. It was " + clip(data.secret, 80) + ".", "ok");
+		addSystemLine(TEXT.roundOver(clip(data.secret, 80)), "ok");
 		renderStatus();
 	}
 }
@@ -286,12 +325,12 @@ function showRoom() {
 	const count = el("span", 0, "");
 	count.id = "cnt";
 	count.style.color = "var(--muted)";
-	const leave = el("button", "btn alt", "Leave");
+	const leave = el("button", "btn alt", TEXT.leave);
 	leave.onclick = () => {
 		leaveRoom();
 		showLobby();
 	};
-	top.append(el("span", "tag", "Room " + me.code), count, leave);
+	top.append(el("span", "tag", TEXT.room + me.code), count, leave);
 	app.appendChild(top);
 
 	const status = el("div", "panel");
@@ -306,10 +345,10 @@ function showRoom() {
 	const row = el("div", "row send");
 	const input = el("input");
 	input.id = "msg";
-	input.placeholder = "Type a question or a guess";
+	input.placeholder = TEXT.messagePlaceholder;
 	input.maxLength = 300;
-	const sendButton = el("button", "btn alt", "Send");
-	const guessButton = el("button", "btn", "Guess");
+	const sendButton = el("button", "btn alt", TEXT.send);
+	const guessButton = el("button", "btn", TEXT.guess);
 	guessButton.id = "gs";
 	row.append(input, sendButton, guessButton);
 	app.appendChild(row);
@@ -342,24 +381,18 @@ function renderStatus() {
 	if (guessButton) guessButton.disabled = round.over || round.mine;
 
 	if (round.over) {
-		panel.appendChild(el("h2", 0, "Think of someone"));
-		panel.appendChild(
-			el(
-				"p",
-				0,
-				"Write the person only you know. Add “/” for other accepted spellings, like Messi / Lionel Messi. Nobody else sees it until the round ends.",
-			),
-		);
+		panel.appendChild(el("h2", 0, TEXT.thinkTitle));
+		panel.appendChild(el("p", 0, TEXT.thinkHelp));
 		const secretInput = el("input");
-		secretInput.placeholder = "Your secret person";
+		secretInput.placeholder = TEXT.secretPlaceholder;
 		secretInput.maxLength = 80;
-		secretInput.setAttribute("aria-label", "Secret person");
+		secretInput.setAttribute("aria-label", TEXT.secretLabel);
 		const hintInput = el("input");
-		hintInput.placeholder = "Hint for others, e.g. a footballer";
+		hintInput.placeholder = TEXT.hintPlaceholder;
 		hintInput.maxLength = 80;
 		hintInput.style.marginTop = "8px";
-		hintInput.setAttribute("aria-label", "Hint");
-		const startButton = el("button", "btn", "Start round");
+		hintInput.setAttribute("aria-label", TEXT.hintLabel);
+		const startButton = el("button", "btn", TEXT.startRound);
 		startButton.style.marginTop = "10px";
 		startButton.onclick = () => {
 			const secret = clip(secretInput.value.trim(), 80);
@@ -370,35 +403,21 @@ function renderStatus() {
 		};
 		panel.append(secretInput, hintInput, startButton);
 	} else if (round.mine) {
-		panel.appendChild(el("h2", 0, "You’re thinking of: " + round.secret));
-		panel.appendChild(
-			el(
-				"p",
-				0,
-				"Answer questions in the chat. Wrong guesses so far: " + round.wrongGuesses,
-			),
-		);
+		panel.appendChild(el("h2", 0, TEXT.youThinkOf(round.secret)));
+		panel.appendChild(el("p", 0, TEXT.answerHelp(round.wrongGuesses)));
 		const row = el("div", "row");
-		["Yes", "No", "Sort of", "Not sure", "Don’t know"].forEach((word) => {
+		TEXT.answers.forEach((word) => {
 			const button = el("button", "btn alt", word);
 			button.onclick = () => sendChat("answer", word);
 			row.appendChild(button);
 		});
-		const reveal = el("button", "btn alt", "Give up and reveal");
+		const reveal = el("button", "btn alt", TEXT.giveUp);
 		reveal.onclick = () => emit("ctl", { t: "reveal", secret: round.secret });
 		row.appendChild(reveal);
 		panel.appendChild(row);
 	} else {
-		panel.appendChild(el("h2", 0, round.thinkerNick + " is thinking of someone"));
-		panel.appendChild(
-			el(
-				"p",
-				0,
-				(round.hint ? "Hint: " + round.hint + ". " : "") +
-					"Ask questions with Send, then use Guess when you know. Wrong guesses so far: " +
-					round.wrongGuesses,
-			),
-		);
+		panel.appendChild(el("h2", 0, TEXT.isThinking(round.thinkerNick)));
+		panel.appendChild(el("p", 0, TEXT.guesserHelp(round.hint, round.wrongGuesses)));
 	}
 }
 
